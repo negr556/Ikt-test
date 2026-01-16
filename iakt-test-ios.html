@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>IAKT – test (iOS)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --border: #e5e5e5;
+    --text: #111;
+    --muted: #666;
+    --ok: #118a2b;
+    --bad: #c62828;
+    --shadow: 0 6px 20px rgba(0,0,0,.06);
+  }
+  * { -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  html, body { background: var(--bg); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    color: var(--text);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(env(safe-area-inset-top) + 12px) 14px 12px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .sub {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  input[type="search"]{
+    width: 100%;
+    padding: 12px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px; /* iOS: prevents zoom */
+    background: #fff;
+  }
+  button {
+    padding: 12px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 16px;
+  }
+  button:active { transform: scale(0.99); }
+  .scorepill {
+    padding: 12px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    font-size: 16px;
+  }
+  main {
+    padding: 14px 14px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .qcard {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    margin: 14px 0;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .qhead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .qtitle {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .badge {
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: #333;
+    background: #fff;
+    white-space: nowrap;
+  }
+  .opts {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  label.opt {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    align-items: start;
+    cursor: pointer;
+    user-select: none;
+  }
+  label.opt input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: #111;
+  }
+  label.opt span {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .feedback {
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>IAKT – procvičovací test</h1>
+  <p class="sub">iOS optimalizace: větší klikací prvky, sticky horní lišta, bez „zoomu“ při psaní. Odpověď můžeš kdykoliv změnit.</p>
+  <div class="toolbar">
+    <input id="filter" type="search" placeholder="Filtrovat (např. cloud, BIOS, eGovernment)..." oninput="applyFilter()" />
+    <div class="row">
+      <button onclick="shuffleQs()">Zamíchat</button>
+      <button onclick="clearAnswers()">Vymazat</button>
+    </div>
+    <div class="scorepill" id="scorepill">Skóre: 0/0</div>
+  </div>
+</header>
+
+<main>
+  <div id="list"></div>
+</main>
+
+<script>
+const DATA = [{"qid": 1, "num": 1, "stem": "CloudComputing je:", "options": ["specializovaný software", "to samé co systémová integrace", "nový způsob využití ICT", "obdoba Outsourcingu"], "correct": 2}, {"qid": 2, "num": 2, "stem": "Co je webhosting?", "options": ["doporučený postup tvorby webových stránek", "nastavení webového serveru zákazníkem", "pronájem celého serveru pro webové stránky", "pronájem prostoru pro webové stránky na webovém serveru"], "correct": 3}, {"qid": 3, "num": 3, "stem": "Pravopis v textových programech řeší:", "options": ["kopista", "barista", "lingvista", "copywriter"], "correct": 2}, {"qid": 4, "num": 4, "stem": "Výpočetní model lze definovat jako:", "options": ["ucelenou představu o stupni centralizace prostředků ICT v rámci vztahu uživatel a jeho aplikace", "ucelenou představu o stupni decentralizace prostředků ICT v rámci vztahu uživatel a jeho aplikace", "ucelenou představu o postavení uživatele, jeho aplikací a dat v rámci výpočetního prostředí (pohled centralizace a decentralizace)", "ucelenou představu o stupni centralizace prostředků ICT v rámci vztahu uživatel a jeho data"], "correct": 2}, {"qid": 5, "num": 5, "stem": "Paměťové SD karty jsou k dispozici v provedení:", "options": ["SD, mikroSD", "SD, mikroSD, SDHC, mikroSDHC, SDXC", "SATA", "CompactFlash"], "correct": 1}, {"qid": 6, "num": 6, "stem": "Mezi optická média nepatří", "options": ["Blu-ray", "DVD-HD", "SATA", "DVD a CD"], "correct": 2}, {"qid": 7, "num": 7, "stem": "Kde by měl spotřebitel řádně odevzdat použité elektrozařízení?", "options": ["výrobce nebo dodavatel", "označený kontejner", "na místech označených dle směrnice EMS", "sběrné místo nebo poslední prodejce"], "correct": 3}, {"qid": 8, "num": 8, "stem": "Mezi prostředky kategorie osobní informatiky patří:", "options": ["stolní (desktop) sestavy, notebooky, netbooky, ultrabooky, tablety, čtečky e-knih, herní konzole, smartphone, PDA a další mobilní zařízení", "serverové sestavy, stolní (desktop) sestavy, notebooky, netbooky, ultrabooky, tablety, čtečky e knih, herní konzole, smartphone, PDA a další mobilní zařízení", "midrange počítače, stolní (desktop) sestavy, notebooky, netbooky, ultrabooky, tablety, čtečky e knih, herní konzole, smartphone, PDA a další mobilní zařízení", "blade servery, stolní (desktop) sestavy, notebooky, netbooky, ultrabooky, tablety, čtečky e knih, herní konzole, smartphone, PDA a další mobilní zařízení"], "correct": 0}, {"qid": 9, "num": 9, "stem": "Kde se používá Real-time operační systém?", "options": ["Uživatelský systém pro netbooky.", "Jako serverový opereční systém.", "Na speciálních zařízení na kritických funkcích.", "Software pro tablety."], "correct": 2}, {"qid": 10, "num": 10, "stem": "Místo zrušeného ministerstva informatiky vznikl odborný poradní orgán vlády s názvem:", "options": ["nevznikl žádný orgán", "Rada vlády pro konkurenceschopnost a informační společnost", "Legislativní rada vlády", "Národní ekonomická rada"], "correct": 1}, {"qid": 11, "num": 11, "stem": "Výpočetní model File Server / pracovní stanice má zásadní nevýhodu:", "options": ["vše je uloženo na serveru, celá aplikace a všechna data se musí přenášet ke zpracování na pracovní stanici", "aplikace se spouští na pracovní stanici, data se musí ke zpracování poslat na server", "aplikace běží na serveru, ale všechna data se musí ke zpracování přesunout na příslušnou pracovní stanici", "v závislosti na konkrétní situaci se část dat posílá na server, část dat zůstává ke zpracování na stanici"], "correct": 0}, {"qid": 12, "num": 12, "stem": "Co je to API?", "options": ["Jednotné rozhraní pro aplikace pro přístup k operačnímu systému.", "Firmware pro základní desky.", "Uživatelský princip rozhraní operačních systémů.", "Aktualizační část operačního systému."], "correct": 0}, {"qid": 13, "num": 13, "stem": "Který základní registr shromažďuje referenční údaje o občanech ČR?", "options": ["Registr osob", "Registr obyvatel", "Registr práv a povinností", "Registr územní identifikace a nemovitostí"], "correct": 1}, {"qid": 14, "num": 14, "stem": "Bezpečnost lze popsat jako:", "options": ["aplikace", "vlastnost", "implikace", "strukturovaná charakteristika"], "correct": 1}, {"qid": 15, "num": 15, "stem": "Jaký grafický formát je vhodný pro fotografie publikované na WWW?", "options": ["bmp", "jpg", "png", "gif"], "correct": 1}, {"qid": 16, "num": 16, "stem": "Mezi vlastnosti současných procesorů nepatří:", "options": ["zrychlené čtení instrukcí z instrukční paměti", "zpracování více instrukcí v jednom pracovním cyklu", "řetězení instrukcí (pipelining),", "provádění spekulativního výpočtu"], "correct": 0}, {"qid": 17, "num": 17, "stem": "Nejbezpečnější strategií při zavádění informačního systému je:", "options": ["nárazová", "vedlejší", "pilotní", "souběžná"], "correct": 3}, {"qid": 18, "num": 18, "stem": "Cloudcomputing lze implementovat:", "options": ["jako veřejný nebo privátní cloud", "jako veřejný, privátní, případně hybridní cloud", "pouze jako privátní cloud", "jako privátní a hybridní cloud"], "correct": 1}, {"qid": 19, "num": 19, "stem": "Paměť cache je:", "options": ["rychlá vyrovnávací paměť mezi relativně rychlým zařízením (např. operační paměť) a pomalejším zařízením (např. pevný disk)", "speciální registr pro výrazné zrychlení práce CPU (32bitová nebo 64bitová L1 a L2 cache)", "rychlá vyrovnávací paměť pro přesun dat mezi registry procesoru", "rychlá vyrovnávací paměť pro práci v oboru reálných čísel (operace v pohyblivé řádové čárce)"], "correct": 0}, {"qid": 20, "num": 20, "stem": "Klasická architektura PC používáchipset (čipovou sadu) nazývanou:", "options": ["Northbridge", "Westbridge a Southbridge", "Nordbridge a Southbridge", "Allbridge"], "correct": 2}, {"qid": 21, "num": 21, "stem": "Které charakteristika nejlépe vystihuje open source software? Vyberte.", "options": ["šíření a používání zdarma, a zdrojový kód lze libovolně a zdarma měnit", "šíření a používání zdarma, zdrojový kód lze měnit, ale pouze pod licencí open source", "šíření a používání zdarma, zdrojový kód lze za úplatu měnit", "šíření a používání zdarma, zdrojový kód nelze měnit"], "correct": 1}, {"qid": 22, "num": 22, "stem": "Program či zařízení pro zabezpečení síťové komunikace je:", "options": ["DLP", "IDS", "antivirus", "firewall"], "correct": 3}, {"qid": 23, "num": 23, "stem": "Alokační blok (cluster) je:", "options": ["jedna nebo několik stop média (např. disketa)", "jiný název pro sektor na disku", "jednotka správy operační paměti", "jeden nebo několik sektorů média (např. disk)"], "correct": 3}, {"qid": 25, "num": 25, "stem": "Elektronický disk (SSD) je k dispozici v provedení: Vyberte jednu z nabízených možností:", "options": ["v pouzdře jako disk (SATA)", "v pouzdře jako disk (SATA) nebo PCIe karta", "v pouzdře jako disk (SCSI)", "jako rychlá PCIe karta"], "correct": 1}, {"qid": 26, "num": 26, "stem": "Které z následujících patří mezi nevýhody open source software? Vyberte jednu z nabízených možností:", "options": ["nekompatibilita hardware", "nedostatečná uživatelská podpora a servis", "poplatek za užívání", "možnost volného šíření zdrojového kódu"], "correct": 1}, {"qid": 27, "num": 27, "stem": "Mezi prostředky kategorie služebních počítačů nepatří: Vyberte jednu z nabízených možností:", "options": ["blade serverové sestavy", "superpočítače", "midrange počítače", "stolní (desktop) PC sestavy"], "correct": 3}, {"qid": 28, "num": 28, "stem": "Základní členění Portálu veřejné správy je: Vyberte jednu z nabízených možností:", "options": ["občan, podnikatel, bezdomovec", "občan, podnikatel", "občan, podnikatel, cizinec", "občan, podnikatel, úředník"], "correct": 2}, {"qid": 29, "num": 29, "stem": "Počítačový algoritmus musí být: Vyberte jednu z nabízených možností:", "options": ["moudrý", "masivní", "mechanický", "magický"], "correct": 2}, {"qid": 30, "num": 30, "stem": "Zkratka označující grafické rozhraní operačního systému je: Vyberte jednu z nabízených možností:", "options": ["GUI", "HFS", "GPS", "SFG"], "correct": 0}, {"qid": 31, "num": 31, "stem": "Výpočetní model Utility Computing představuje: Vyberte jednu z nabízených možností:", "options": ["vysoký stupeň centralizace prostředků ICT s cílem sjednocení výpočetního prostředí pro jejich vysokou utilizaci", "model, kdy zákazník konzumuje (nakupuje) virtualizované výpočetní zdroje dle okamžité potřeby na principu „utility“", "vysoký stupeň decentralizace prostředků ICT s cílem atomizace nákladů na provoz pro jejich vysokou utilizaci", "model, kde zákazník konzumuje (nakupuje) reálné výpočetní zdroje dle okamžité potřeby na principu „utility“"], "correct": 1}, {"qid": 32, "num": 32, "stem": "Z čeho se skládá rastrový obrázek? Vyberte jednu z nabízených možností:", "options": ["z jednotlivých bodů, které nesou určitou barvu", "z vektorů", "pouze z kruhových objektů", "z matematických funkcí popisujících obraz"], "correct": 0}, {"qid": 33, "num": 33, "stem": "Cloudcomputing lze implementovat: Vyberte jednu z nabízených možností:", "options": ["jako privátní a hybridní cloud", "jako veřejný nebo privátní cloud", "jako veřejný, privátní, případně hybridní cloud", "pouze jako privátní cloud"], "correct": 2}, {"qid": 34, "num": 34, "stem": "Co je url?", "options": ["značkovací jazyk pro tvorbu WWW stránek", "stavový protokol pro přenos dat", "jednotné adresní schéma", "bezstavový protokol pro přenos dat"], "correct": 2}, {"qid": 35, "num": 35, "stem": "Signál pro operační systém signalizující událost v systému se jmenuje:", "options": ["přerušení", "posun", "ukončení", "změna"], "correct": 0}, {"qid": 36, "num": 36, "stem": "Základem bezpečnosti IT a IS je:", "options": ["firewall", "opatrnost a rozum", "akualizace", "antivirus"], "correct": 3}, {"qid": 37, "num": 37, "stem": "Součástí CPU je:", "options": ["Northbridge", "operační paměť", "procesor", "registr adres instrukcí"], "correct": 3}, {"qid": 38, "num": 38, "stem": "Informační strategie je:", "options": ["jednou z dílčích strategií, které navazují na globální strategii podniku", "hlavní strategií podniku, která souvisí s globální strategií", "globální strategií podniku", "všechny odpovědi jsou správné"], "correct": 3}, {"qid": 39, "num": 39, "stem": "Elektronický disk (SSD):", "options": ["je paměťové medium zcela bez pohyblivých částí", "je paměťové medium bez pohyblivých částí, kromě čtecí a záznamové hlavy", "je paměťové medium s minimem pohyblivých částí", "je paměťové medium bez pohyblivých částí, kromě krokového motorku"], "correct": 0}, {"qid": 40, "num": 40, "stem": "Jaké je největší bezpečnostní riziko u veřejných počítačů?", "options": ["keylogger", "umazaná židle", "zastaralý prohlížeč", "nepraktická klávesnice"], "correct": 0}, {"qid": 41, "num": 50, "stem": "Co je HTML?", "options": ["jednotné ukazatele objektů", "značkovací jazyk pro tvorbu WWW stránek", "stavový protokol pro přenos dat", "bezstavový protokol pro přenos dat"], "correct": 1}, {"qid": 42, "num": 51, "stem": "Non-volatilní paměť je:", "options": ["energeticky závislá paměť", "moderní vysokorychlostní externí paměť (HDD, SSD)", "energeticky nezávislá paměť", "moderní typ operační paměti (DDR4 RAM)"], "correct": 2}, {"qid": 43, "num": 52, "stem": "Elektronický disk (SSD) je k dispozici v provedení:", "options": ["jako rychlá PCIe karta", "v pouzdře jako disk (SATA)", "v pouzdře jako disk (SCSI)", "v pouzdře jako disk (SATA) nebo PCIe karta"], "correct": 3}, {"qid": 44, "num": 53, "stem": "Co je základním dokumentem týkající se bezpečnosti v organizaci?", "options": ["Uživatelské zajištění", "Ochranný prvek", "Správa uživatelů", "Bezpečnostní politika"], "correct": 3}, {"qid": 45, "num": 54, "stem": "K čemu slouží BIOS?", "options": ["Hardwarový prostředek pro komunikaci mezi uživateli.", "Program pro zvýšení komplementace uživatele při práci s programovým vybavením e-Governmentu.", "Propojení operačního systému s aplikačním vybavením", "Koordinace zařízení připojených k základní desce"], "correct": 3}, {"qid": 46, "num": 55, "stem": "Mezi optická média nepatří:", "options": ["SATA", "DVD-HD", "Blu-ray", "DVD a CD"], "correct": 0}, {"qid": 47, "num": 56, "stem": "Pro von Neumannovu architekturu neplatí:", "options": ["paměť je tvořena buňkami stejné velikosti", "instrukce a operandy (data) jsou uloženy v oddělené paměti (zvlášť pro instrukce a zvlášť pro data)", "instrukce programu se provádějí jednotlivě v takovém pořadí, v jakém jsou uloženy v paměti, změna pořadí je možná jen při operací skoku (podmíněný, nepodmíněný)", "adresa místa v paměti je dána pořadovým číslem tohoto místa, bez ohledu na obsah"], "correct": 1}, {"qid": 48, "num": 57, "stem": "K čemu slouží Firmware?", "options": ["Základní software pro operační systém.", "Antivirový program pro mobilní zařízení", "Základní software pro jednotlivá zařízení (harddisk, ...).", "Operační systém pro mobilní zařízení."], "correct": 2}, {"qid": 49, "num": 58, "stem": "Malware integrující se do jádra systému je:", "options": ["Červ", "Root-kit", "Virus", "Adware"], "correct": 1}, {"qid": 50, "num": 59, "stem": "1B (Byte) je definován jako:", "options": ["nejmenší jednotka informace", "nejmenší jednotka pro přenos a ukládání dat", "nejmenší adresovatelná jednotka paměti", "základní jednotka ASCII kódu"], "correct": 2}, {"qid": 51, "num": 60, "stem": "K čemu slouží zavaděč?", "options": ["Schopnost operačního systému spouštět více aplikací.", "Grafické rozhraní operačního systému", "K nahrání operačního systému do paměti a spuštění jeho komponent.", "Možnost kooperativní práce více uživatelů."], "correct": 2}, {"qid": 52, "num": 61, "stem": "Roli univerzálního klienta v prostředí 3-úrovňové architektury klient/server (výpočetního modelu) zabezpečuje:", "options": ["v závislosti na konkrétní situaci tenký nebo tlustý klient", "www prohlížeč", "protokol HTTP nebo v případě zabezpečeného režimu protokol HTTPS", "Cloudcomputing"], "correct": 1}, {"qid": 53, "num": 62, "stem": "Virtuální paměť znamená:", "options": ["Aktuální data jsou uložena v operační paměti a méně důležitá na pevném disku.", "Změna principu nových paměťových modulů", "Upravení paměti pro vyšší rychlosti", "Zálohování operační paměti na přenosné médium"], "correct": 0}, {"qid": 54, "num": 63, "stem": "Snaha o získání uživatelských přístupových dat se nazývá:", "options": ["phishing", "perikonbobulace", "pharming", "data lostprevention"], "correct": 0}, {"qid": 55, "num": 64, "stem": "Co je to multitasking?", "options": ["Operační systém umí spustit pouze jeden program najednou.", "Operační systém umí spustit více programů najednou.", "Je schopen spouštět programy dle velocitníextravularizace.", "Umožní práci pouze jednomu uživateli"], "correct": 1}, {"qid": 56, "num": 65, "stem": "Co je to životní cyklus software?", "options": ["Algoritmus popisující jak software naprogramovat", "Uživatelská příručka vysvětlující postup pro instalaci nového software.", "Popis historie vývoje software od minulosti do současnosti", "Popis aktivit, které musí být vykonány při vzniku software."], "correct": 3}, {"qid": 57, "num": 66, "stem": "Mezi vlastnosti současných procesorů nepatří:", "options": ["provádění spekulativního výpočtu", "řetězení instrukcí (pipelining)", "zpracování více instrukcí v jednom pracovním cyklu", "zrychlené čtení instrukcí z instrukční paměti"], "correct": 3}, {"qid": 58, "num": 67, "stem": "Záloha běžných dat by měla být řešena:", "options": ["Stačí jednou za týden", "vůbec", "jednou denně", "on thefly (okamžitě)"], "correct": 2}, {"qid": 59, "num": 68, "stem": "Co je z uvedených příkladů doménové jméno?", "options": ["pef.czu.cz", "czu.cz", "www.pef.czu.cz", ".cz"], "correct": 2}, {"qid": 60, "num": 69, "stem": "Alokační blok (cluster) je:", "options": ["jednotka správy operační paměti", "jeden nebo několik sektorů média (např. disk)", "jedna nebo několik stop média (např. disketa)", "jiný název pro sektor na disku"], "correct": 1}, {"qid": 61, "num": 70, "stem": "Jak se nazývala síť, která je považována za předchůdce dnešního internetu?", "options": ["ARPANET", "INTRANET", "EXTRANET", "DARPANET"], "correct": 0}, {"qid": 62, "num": 71, "stem": "Jaké pravidlo se aplikuje při definování uživatelských práv?", "options": ["přístup uživatele závisí na jeho rozhodnutí", "pravidlo maxima", "střední pravidlo přístupu", "pravidlo minima"], "correct": 3}, {"qid": 63, "num": 72, "stem": "Současné standardní rozhraní pro pevné disky a další externí paměti je:", "options": ["iSCSI", "SATA", "PCI express", "EIDE"], "correct": 1}, {"qid": 64, "num": 73, "stem": "Jaká je základní architektura WWW:", "options": ["Klient - Server – data", "Klient-klient", "Server-server", "Klient-sever"], "correct": 3}, {"qid": 65, "num": 74, "stem": "Pravopis v textových programech řeší:", "options": ["kopista", "barista", "lingvista", "copywriter"], "correct": 2}, {"qid": 66, "num": 75, "stem": "Mezi vlastnosti současných procesorů nepatří:", "options": ["zrychlené čtení instrukcí z instrukční paměti", "zpracování více instrukcí v jednom pracovním cyklu", "řetězení instrukcí (pipelining),", "provádění spekulativního výpočtu"], "correct": 0}, {"qid": 67, "num": 76, "stem": "Výpočetní model lze definovat jako:", "options": ["ucelenou představu o postavení uživatele, jeho aplikací a dat v rámci výpočetního prostředí (pohled centralizace a decentralizace)", "ucelenou představu o stupni decentralizace prostředků ICT v rámci vztahu uživatel a jeho aplikace", "ucelenou představu o stupni centralizace prostředků ICT v rámci vztahu uživatel a jeho data", "ucelenou představu o stupni centralizace prostředků ICT v rámci vztahu uživatel a jeho aplikace"], "correct": 0}, {"qid": 68, "num": 77, "stem": "Pod výrazem ENIAC si představíte:", "options": ["Barevný model založený na subtraktivním míchání barev", "Surová data ze snímače digitálního fotoaparátu", "Počítač", "Šifrovací kód"], "correct": 2}, {"qid": 69, "num": 78, "stem": "1B (byte) je definován jako:", "options": ["Nejmenší jednotka informace", "Nejmenší adresovatelná jednotka paměti", "Nejmenší jednotka pro přenos a ukládání dat", "Základní jednotka ASCII kódu"], "correct": 1}, {"qid": 70, "num": 79, "stem": "Správné pořadí etap rozvoje eGovernmentu je:", "options": ["informace online, komunikace online, správní řízení online, volby online", "informace online, správní řízení online, komunikace online, volby online", "informace online, správní řízení online, volby online, komunikace online", "volby online, informace online, komunikace online, správní řízení online"], "correct": 0}, {"qid": 71, "num": 80, "stem": "Roli univerzálního klienta v prostředí 3-úrovňové architektury klient/server (výpočetního modelu) zabezpečuje:", "options": ["v závislosti na konkrétní situaci tenký nebo tlustý klient", "www prohlížeč", "Cloudcomputing", "protokol HTTP nebo v případě zabezpečeného režimu protokol HTTPS"], "correct": 1}, {"qid": 72, "num": 90, "stem": "EFI představuje:", "options": ["inicializační rutina BIOS pro start operačního systému PC", "utilita BIOS pro rychlé formátování disku", "rychle zaveditelnou verzi operačního systému Linux", "rozšířené firmware rozhraní jako náhrada BIOS"], "correct": 3}, {"qid": 73, "num": 91, "stem": "Jednotlivé typy komunikace eGovernmentu se především liší v:", "options": ["výchozí legislativě", "Všechny odpovědi jsou správné", "obsahu a četnosti komunikace", "přínosech pro cílovou skupinu"], "correct": 1}, {"qid": 75, "num": 93, "stem": "Kde nalezneme službu „ePlatební rozkaz“?", "options": ["Informační systému datových schránek", "Portál veřejné správy", "CzechPoint", "eJustice"], "correct": 3}, {"qid": 76, "num": 94, "stem": "EFI představuje:", "options": ["rychle zaveditelnou verzi operačního systému Linux", "rozšířené firmware rozhraní jako náhrada BIOS", "inicializační rutina BIOS pro start operačního systému PC", "utilita BIOS pro rychlé formátování disku"], "correct": 1}, {"qid": 77, "num": 95, "stem": "Paměť cache je:", "options": ["speciální registr pro výrazné zrychlení práce CPU (32bitová nebo 64bitová L1 a L2 cache)", "rychlá vyrovnávací paměť mezi relativně rychlým zařízením (např. operační paměť) a pomalejším zařízením (např. pevný disk)", "rychlá vyrovnávací paměť pro práci v oboru reálných čísel (operace v pohyblivé řádové čárce)", "rychlá vyrovnávací paměť pro přesun dat mezi registry procesoru"], "correct": 1}, {"qid": 78, "num": 96, "stem": "Doporučený postup pro tvorbu software a informačních systémů se nazývá:", "options": ["algoritmus", "selekce", "metrika", "metodika"], "correct": 0}, {"qid": 79, "num": 97, "stem": "Mezi prostředky pro znázornění algoritmu patří:", "options": ["plošný strukturogram", "diskuze na internetu", "histogram", "program Malování ve Windows"], "correct": 0}, {"qid": 80, "num": 98, "stem": "Který malware používá pro šíření zejména SMTP server?", "options": ["Virus", "Trojský kůň", "Červ", "Firewall"], "correct": 2}, {"qid": 81, "num": 99, "stem": "Uvažujte úlohu: \"Algoritmizujte činnost nasbírání tří košíků hub\". Který prvek musí algoritmus nutně obsahovat, aby bylo možné tuto úlohu správně algoritmizovat?", "options": ["nelze určit", "selekci", "iteraci", "sekvenci"], "correct": 2}, {"qid": 82, "num": 100, "stem": "Jak se nazývala síť, která je považována za předchůdce dnešního internetu?", "options": ["INTRANET", "EXTRANET", "DARPANET", "ARPANET"], "correct": 3}, {"qid": 83, "num": 101, "stem": "Bezdrátový broadband lze realizovat technologiemi:", "options": ["Wi-Fi, WiMAX, 3G/UMTS", "Wi-Fi, WiMAX, FTTx, 3G/UMTS", "FTTx, xDSL, DOCSIS", "Wi-Fi, WiMAX, FTTx"], "correct": 0}, {"qid": 84, "num": 102, "stem": "Který základní registr shromažďuje referenční údaje o občanech ČR?", "options": ["Registr obyvatel", "Registr územní identifikace a nemovitostí", "Registr osob", "Registr práv a povinností"], "correct": 0}, {"qid": 85, "num": 103, "stem": "Program či zařízení pro zabezpečení síťové komunikace je:", "options": ["IDS", "antivirus", "DLP", "firewall"], "correct": 3}, {"qid": 86, "num": 104, "stem": "V letech 2003 - 2007 zvolila vláda pro objektivní hodnocení dovedností a znalostí v oblasti počítačové gramotnosti", "options": ["testování dle metodiky SCIO", "systém certifikací ECDL (European Computer Driving Licence)", "testování dle metody SIPVZ", "testování dle metodiky Cermat"], "correct": 1}, {"qid": 87, "num": 105, "stem": "Jaká je základní architektura WWW?", "options": ["klient-server-data", "server-server", "klient-server", "klient-klient"], "correct": 2}, {"qid": 88, "num": 106, "stem": "Které z následujících patří mezi základní funkce textových editorů?", "options": ["tisk dokumentu", "generování obsahu", "hromadná korespondence", "tvorba rejstříku"], "correct": 0}, {"qid": 89, "num": 107, "stem": "Síť tvořená počítači otevřenými pro útočníky se nazývá:", "options": ["technet", "botnet", "webnet", "skynet"], "correct": 1}, {"qid": 90, "num": 108, "stem": "Malware integrující se do jádra systému je:", "options": ["Adware", "Červ", "Root-kit", "Virus"], "correct": 2}, {"qid": 91, "num": 109, "stem": "Které tvrzení je správné?", "options": ["Software lze vyrobit automatizovaně bez podílu ruční práce programátora, hardware nikoliv.", "Hlavní rozdíl mezi hardware a software je v ceně.", "Hardware je hmotná součást počítače, software poskytuje programové (nehmotné) vybavení počítače.", "Dnešní výpočetní systém osobního počítače se obejde bez softwarového vybavení, bez hardware nikoliv."], "correct": 2}, {"qid": 92, "num": 110, "stem": "Účelem překladače při vývoji software je:", "options": ["převést instrukce do strojového kódu", "převést instrukce do formy srozumitelné člověku (programátorovi)", "přeložit cizojazyčný text", "přeložit zdrojový kód do programovacího jazyka čtvrté generace"], "correct": 0}, {"qid": 93, "num": 111, "stem": "32bitový procesor:", "options": ["architektura procesoru obsahuje 32bitový Southbridge", "architektura procesoru je založena na registrech o délce 8 B", "architektura procesoru je založena na registrech o délce 4 B", "architektura procesoru obsahuje 32bitovou L1 a L2 cache"], "correct": 2}, {"qid": 94, "num": 112, "stem": "Do kategorie aplikační software rozhodně patří:", "options": ["ovladač pevného disku", "operační systém", "grafický editor", "BIOS"], "correct": 2}, {"qid": 95, "num": 113, "stem": "Klasická architektura PC používá chipset (čipovou sadu) nazývanou:", "options": ["Westbridge a Southbridge", "Allbridge", "Northbridge", "Nordbridge a Southbridge"], "correct": 3}, {"qid": 96, "num": 114, "stem": "Volatilní paměť je:", "options": ["energeticky nezávislá paměť", "moderní vysokorychlostní externí paměť (HDD, SSD)", "energeticky závislá paměť", "moderní typ operační paměti (RAM)"], "correct": 2}, {"qid": 97, "num": 115, "stem": "Počítačový algoritmus musí být:", "options": ["diverzifikovaný", "krátký", "nekonečný", "konečný"], "correct": 3}, {"qid": 98, "num": 116, "stem": "Místo zrušeného ministerstva informatiky vznikl odborný poradní orgán vlády s názvem:", "options": ["nevznikl žádný orgán", "Národní ekonomická rada", "Legislativní rada vlády", "Rada vlády pro konkurenceschopnost a informační společnost"], "correct": 3}, {"qid": 99, "num": 117, "stem": "Drátový broadband lze realizovat technologiemi:", "options": ["FTTx, xDSL, DOCSIS", "Wi-Fi, WiMAX, FTTx, 3G/UMTS", "WiMAX, FTTx, xDSL", "WiMAX, FTTx, xDSL, DOCSIS"], "correct": 0}, {"qid": 100, "num": 118, "stem": "Nejvíc bezpečnostních incidentů mají na svědomí", "options": ["script kiddies", "obyčejní uživatelé", "cracker", "hacker"], "correct": 3}, {"qid": 101, "num": 119, "stem": "Součástí CPU je", "options": ["registr adres instrukcí", "operační paměť", "procesor", "Northbridge"], "correct": 0}, {"qid": 102, "num": 120, "stem": "Symbolem nového směru v rozvoji eGovermentu je", "options": ["Klaudie", "Sylvie", "Isolína", "Egon"], "correct": 3}, {"qid": 103, "num": 121, "stem": "Mezi základní prvky algoritmu patří", "options": ["derivace", "integrace", "obdélník", "sekvence"], "correct": 3}, {"qid": 104, "num": 122, "stem": "Vynález knihtisku", "options": ["12 století", "16 století", "15 století", "14 stoeltí"], "correct": 2}, {"qid": 105, "num": 123, "stem": "Funkcí BIOS není", "options": ["nastavení parametrů spuštěného operačního systému", "podpora zavedení operačního systému", "inicializace a konfigurace připojených zařízení", "provedení testů dostupného HW po zapnutí počítače"], "correct": 0}, {"qid": 106, "num": 124, "stem": "Který WWW klient je na platformě PC nejpoužívanější?", "options": ["Google Chrome", "Safari", "MS Internet Explorer", "Mozilla Firefox"], "correct": 2}, {"qid": 107, "num": 125, "stem": "Ministerstvo infromatiky v ČR", "options": ["zaniklo v roce 2009", "nikdy neexistovalo", "existovalo v letech 1993 - 1997", "existovalo v letech 2003 - 2007"], "correct": 3}, {"qid": 108, "num": 126, "stem": "Současným standardem paměťových karet jsou", "options": ["SD (Secure Digital) v provedení xD Picture Card, případně SDXC", "MMC (Multimedia Card) několika typů", "CF (Compact Flash) několika typů", "SD (Secure Digital) několika typů"], "correct": 3}, {"qid": 109, "num": 127, "stem": "Nejpoužívanější operační systém na serverech 12/2011 je", "options": ["Linux", "Windows", "Mac OS X", "Unix"], "correct": 0}, {"qid": 110, "num": 128, "stem": "Co jsou to mikroformáty", "options": ["malé zásuvné moduly pro WWW server", "sada konvencí pro formátování dokumentu", "sada konvencí pro definování malé hlavičky dokumentu", "sady konvencí umožňující strojově číst informace z webové stránky"], "correct": 3}, {"qid": 111, "num": 129, "stem": "Kolik přibližně vyprodukuje zapnutí běh PC CO2 za hodinu?", "options": ["50 gramů", "250 gramů", "50 miligramů", "250 miligramů"], "correct": 0}, {"qid": 112, "num": 130, "stem": "Současný nejvýkonnější standard sběrnic PC je:", "options": ["PCI", "SCSI", "AGP pro grafiku, jinak PCI express", "PCI express"], "correct": 3}, {"qid": 113, "num": 131, "stem": "Nejrychlejší energeticky nezávislou pamětí je v současnosti:", "options": ["optický disk – technologie Blu-ray", "cache úrovně L1", "elektronický disk", "vysokokapacitní pevný disk"], "correct": 0}, {"qid": 114, "num": 132, "stem": "Správné pořadí etap životního cyklu informačního systému je:", "options": ["Zkušební provoz, Rutinní provoz a údržba, Reengineering, Stažení systému z užívání", "Všechny odpovědi jsou správné", "Specifikace cílů, Analýza systému, Projektová studie, Implementace", "Projektová studie, Implementace, Testování, Zavádění systému"], "correct": 3}, {"qid": 115, "num": 133, "stem": "Co je CSS?", "options": ["kolekce metod pro grafickou úpravu WWW stránek", "nejrozšířenější WWW klient", "nestandardní postup tvorby WWW stránek", "značkovací jazyk pro tvorbu WWW stránek"], "correct": 0}, {"qid": 116, "num": 134, "stem": "Co není důležité pro operační systém při ukládání dat,", "options": ["Způsob adresování souborů.", "Kódování jmen souborů - znaková sada.", "Rychlost pevného disku.", "Způsob organizace disků."], "correct": 2}, {"qid": 117, "num": 135, "stem": "Kde se používá Real-time operační systém?", "options": ["Jako serverový operační systém.", "Na speciálních zařízení na kritických funkcích.", "Software pro tablety.", "Uživatelský systém pro netbooky."], "correct": 1}, {"qid": 118, "num": 136, "stem": "Program je:", "options": ["posloupnost základních povelů (instrukcí), které jsou vykonávány procesorem počítače", "nejmenší jednotka činnosti počítače, která se skládá z instrukcí", "základní jednotka pro zpracování informace", "základní jednotka práce procesoru výpočetního systému"], "correct": 0}, {"qid": 119, "num": 137, "stem": "Co je RSS?", "options": ["umožňuje uživatelům dynamicky pracovat s obsahem WWW stránky", "obsahuje základní informace o webové stránce, vychází z čárových kódů", "umožňuje uživatelům přihlásit se k odběru novinek", "sémantický web"], "correct": 2}, {"qid": 120, "num": 138, "stem": "Základní (mateřská) deska počítače mimo jiné obsahuje:", "options": ["patici procesoru, BIOS, HDD, sloty pro paměťové moduly, čipovou sadu", "patici procesoru, BIOS, sloty pro paměťové moduly, čipovou sadu, konektory pro rozšiřující karty, zdroj napájení", "patici procesoru, BIOS, SSD, sloty pro paměťové moduly, čipovou sadu, konektory pro rozšiřující karty, zdroj napájení", "patici procesoru, BIOS, sloty pro paměťové moduly, čipovou sadu, konektory pro rozšiřující karty"], "correct": 3}, {"qid": 121, "num": 139, "stem": "Vyberte správnou posloupnost hardware a software v počítači od nejnižší k nejvyšší", "options": ["Hardware – Firmware – BIOS – Operační systém – Aplikace", "Firmware – BIOS – Hardware – Operační systém – Aplikace", "Hardware – Firmware – Operační systém – BIOS – Aplikace", "Hardware – Aplikace – BIOS – Operační systém – Firmware"], "correct": 0}, {"qid": 122, "num": 140, "stem": "Co ozančuje zkratka WYSIWYG", "options": ["Editory na úrovni kodu", "www aplikace s přístupem do databáze", "dynamickou technologii web 3.0", "vizuální editory"], "correct": 3}, {"qid": 123, "num": 141, "stem": "Zálohování kritických dat by mělo být", "options": ["Jednou za týden", "On the fly- okamžitě", "Jednou za den", "Ponecháno na odpovědnosti uživatele"], "correct": 1}, {"qid": 124, "num": 142, "stem": "Termín algoritmus označuje", "options": ["V širším slova smyslu je to návod vedoucí k řešení nějakého problému", "Počítačový program", "Nápad", "Matematický vzorec"], "correct": 0}, {"qid": 125, "num": 143, "stem": "Vyberte tvrzeni které nejlepe chrakterizuje pojem vektoroá grafika", "options": ["Věrnost zobrazení barev (až 32 bitů hloubka), nejčastěji formát JPEG", "Malá velikost souboru, věrnost zobrazení při změně velikosti obrázku", "Síť bodů znázorňující jednotlivé prvky obrázků, ztráta věrnosti při změně velikosti", "Nejvýhodnější pro ukládání složitých obrázků s mnoha barevnými přechody, např. fotografie"], "correct": 1}, {"qid": 126, "num": 7, "stem": "NEBEZPEČNÝ ÚTOK PRO ŠIFROVANOU KOMUNIKACI JE:", "options": ["man-in-the-middle", "hacker-in-bag", "cracker-for-keylogger", "script kiddies"], "correct": 0}, {"qid": 127, "num": 9, "stem": "MEZI TYPY KOMUNIKACE EGOVERNMENTU NEPATŘÍ:", "options": ["G2A", "G2C", "G2G", "G2B"], "correct": 0}, {"qid": 128, "num": 3, "stem": "PRO SÍTĚ PEER-TO-PEER PLATÍ:", "options": ["zdroje sítě jsou soustředěny centrálně na jednom místě, odkud jsou sdíleny", "zdroje sítě zůstávají u svých vlastníků, odkud jsou sdíleny", "zdroje sítě jsou vlastníky předávány na centrální server, odkud jsou sdíleny", "zdroje sítě jsou automaticky soustředěny centrálně na serveru, odkud jsou sdíleny"], "correct": 1}, {"qid": 129, "num": 11, "stem": "TECHNOLOGIE LTE ZNAMENÁ:", "options": ["(Long Term Evolution) a představuje nástupce 3G", "(Long Term Ethernet) a představuje nástupce 3G", "(Long Term Ethernet) a představuje nástupce WiMAX", "(Long Term Evolution) a představuje nástupce xDSL"], "correct": 0}, {"qid": 130, "num": 17, "stem": "NAUKA O VÝZNAMU ZNAKŮ SE NAZÝVÁ:", "options": ["lingvistika", "hédonika", "sémantika", "sémiotika"], "correct": 2}, {"qid": 131, "num": 19, "stem": "PRO VYUŽITÍ CLOUD COMPUTINGU POTŘEBUJI PŘEDEVŠÍM", "options": ["webový prohlížeč a internet", "operační systém Android", "jakékoliv zařízení od Apple", "software Cloud"], "correct": 0}, {"qid": 132, "num": 13, "stem": "EGOVERNMENT NABÍZÍ NEJVÍCE SLUŽEB A JE NEJVĚTŠÍM PŘÍNOSEM PRO:", "options": ["podnikatele", "cizince", "občany", "úředníky"], "correct": 2}, {"qid": 133, "num": 20, "stem": "SPRÁVNÉ POŘADÍ ETAP ŽIVOTNÍHO CYKLU INFORMAČNÍHO SYSTÉMU JE:", "options": ["Specifikace cílů, Analýza systému, Projektová studie, Implementace", "Specifikace cílů, Analýza systému, Testování, Projektová studie,", "Všechny odpovědi jsou správné", "Zkušební provoz, Analýza systému, Rutinní provoz a údržba, Reengineering"], "correct": 0}, {"qid": 134, "num": 15, "stem": "VE KTERÉ ZEMI WWW VZNIKL?", "options": ["USA", "Švýcarsko", "Rusko", "Velká Británie"], "correct": 1}, {"qid": 135, "num": 25, "stem": "CO JE HTTP?", "options": ["jednotné ukazatele objektů", "stavový protokol pro přenos dat", "bezstavový protokol pro přenos dat", "značkovací jazyk pro tvorbu WWW stránek"], "correct": 2}, {"qid": 136, "num": 60, "stem": "TCP/IP OBSAHUJE:", "options": ["na rozdíl od ISO/OSI celkem 7 vrstev", "5 vrstev (aplikační, relační, transportní, síťovou, fyzickou)", "4 vrstvy (aplikační, transportní, síťovou – IP vrstvu, vrstvu síťového rozhraní)", "3 vrstvy (aplikační, transportní, vrstvu síťového rozhraní)"], "correct": 2}, {"qid": 137, "num": 61, "stem": "SOUČASNÝ NEJNOVĚJŠÍ VÝPOČETNÍ MODEL CLOUD COMPUTING", "options": ["integruje (zastřešuje) předchozí koncepty a modely jako Utility computing, Server based computing, Network centric computing v kombinaci s vizualizací a hostingem", "představuje virtualizovaný webhosting na bázi ASP", "integruje (zastřešuje) předchozí koncepty a modely jako Utility computing, Server based computing, Network centric computing, v kombinaci s virtualizací a hostingovými službami", "integruje (zastřešuje) předchozí koncepty a modely jako Grid computing a Paralel computing v kombinaci s virtualizací a hostingovými službami"], "correct": 2}, {"qid": 138, "num": 63, "stem": "NEJRYCHLEJŠÍ ENERGETICKY ZÁVISLOU PAMĚTÍ JE V SOUČASNOSTI:", "options": ["registr", "SSD", "cache úrovně L1", "paměť typu SD"], "correct": 0}, {"qid": 139, "num": 10, "stem": "BEZPEČNOST IT/IS VYPOVÍDÁ O", "options": ["testovacích možnostech operačních diagnostik.", "schopnosti systému aktualizovat včas aplikace.", "stupeň diagnostiky systému.", "míře rizika ohrožení."], "correct": 3}, {"qid": 140, "num": 14, "stem": "1B (BIT) JE DEFINOVÁN JAKO:", "options": ["nejmenší jednotka pro ukládání dat,", "základní jednotka ASCII kódu", "nejmenší adresovatelná jednotka paměti", "základní jednotka informace"], "correct": 3}, {"qid": 141, "num": 13, "stem": "KDE NALEZNEME SLUŽBU „VÝPIS BODOVÉHO HODNOCENÍ ŘIDIČE“?", "options": ["Informační systému datových schránek", "Portál veřejné správy", "eJustice", "CzechPoint"], "correct": 3}, {"qid": 142, "num": 14, "stem": "PRO SINGLE-USER OPERAČNÍ SYSTÉM JE TYPICKÉ:", "options": ["Současně pracovat na zařízení může pouze jeden firmware.", "Současně pracovat na zařízení může více uživatelů.", "Současně pracovat na zařízení může pouze jeden uživatel.", "Současně pracovat na zařízení může pouze jeden program"], "correct": 2}, {"qid": 143, "num": 15, "stem": "MEZI PARAMETRY KVALITNÍHO INFORMAČNÍHO ZDROJE NEPATŘÍ:", "options": ["směnitelnost", "odbornost autora", "úplnost", "aktuálnost"], "correct": 0}];
+let order = DATA.map(q => q.qid);
+const selected = new Map();
+
+function keyedTotal() {
+  return DATA.filter(q => q.correct !== null && q.correct !== undefined).length;
+}
+function scoreNow() {
+  let s = 0;
+  for (const q of DATA) {
+    const sel = selected.get(q.qid);
+    if (sel === undefined) continue;
+    if (q.correct === null || q.correct === undefined) continue;
+    if (sel === q.correct) s += 1;
+  }
+  return s;
+}
+function updateScore() {
+  document.getElementById("scorepill").textContent = "Skóre: " + scoreNow() + "/" + keyedTotal();
+}
+
+function render() {
+  const root = document.getElementById("list");
+  root.innerHTML = "";
+  for (const qid of order) {
+    const q = DATA.find(x => x.qid === qid);
+    const card = document.createElement("div");
+    card.className = "qcard";
+    card.dataset.text = (String(q.num) + " " + q.stem + " " + q.options.join(" ")).toLowerCase();
+
+    const head = document.createElement("div");
+    head.className = "qhead";
+
+    const title = document.createElement("div");
+    title.className = "qtitle";
+    title.textContent = q.num + ". " + q.stem;
+    head.appendChild(title);
+
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = (q.correct === null || q.correct === undefined) ? "bez klíče" : "má klíč";
+    head.appendChild(badge);
+    card.appendChild(head);
+
+    const opts = document.createElement("div");
+    opts.className = "opts";
+
+    q.options.forEach((t, idx) => {
+      const lab = document.createElement("label");
+      lab.className = "opt";
+
+      const inp = document.createElement("input");
+      inp.type = "radio";
+      inp.name = "q" + q.qid;
+      inp.value = String(idx);
+      inp.checked = selected.get(q.qid) === idx;
+      inp.onchange = () => choose(q.qid, idx);
+
+      const span = document.createElement("span");
+      span.textContent = t;
+
+      lab.appendChild(inp);
+      lab.appendChild(span);
+      opts.appendChild(lab);
+    });
+
+    card.appendChild(opts);
+
+    const fb = document.createElement("div");
+    fb.className = "feedback";
+    fb.id = "fb" + q.qid;
+    card.appendChild(fb);
+
+    root.appendChild(card);
+
+    const sel = selected.get(q.qid);
+    if (sel !== undefined) showFeedback(q, sel);
+  }
+  applyFilter();
+  updateScore();
+}
+
+function showFeedback(q, sel) {
+  const fb = document.getElementById("fb" + q.qid);
+  if (q.correct === null || q.correct === undefined) {
+    fb.className = "feedback muted";
+    fb.textContent = "Bez klíče.";
+    return;
+  }
+  if (sel === q.correct) {
+    fb.className = "feedback ok";
+    fb.textContent = "Správně.";
+  } else {
+    fb.className = "feedback bad";
+    fb.textContent = "Špatně. Správně je: \"" + q.options[q.correct] + "\"";
+  }
+}
+
+function choose(qid, idx) {
+  selected.set(qid, idx);
+  const q = DATA.find(x => x.qid === qid);
+  showFeedback(q, idx);
+  updateScore();
+}
+
+function clearAnswers() {
+  selected.clear();
+  render();
+}
+
+function shuffleQs() {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  render();
+}
+
+function applyFilter() {
+  const v = document.getElementById("filter").value.trim().toLowerCase();
+  document.querySelectorAll(".qcard").forEach(card => {
+    const t = card.dataset.text || "";
+    card.style.display = (!v || t.includes(v)) ? "" : "none";
+  });
+}
+
+render();
+</script>
+</body>
+</html>
